@@ -4,6 +4,8 @@ from typing import Any
 # Import handlers to trigger auto-registration
 from backend.moviescriptevaluator.llm import handlers  # noqa: F401
 from llm import LLMOrchestrator, LLMRequest
+from moviescriptevaluator.asset_store.asset_store import AssetStore
+from moviescriptevaluator.asset_store.polyhaven import Polyhaven
 from moviescriptevaluator.config import get_config_mse
 from moviescriptevaluator.llm.schemas import (
     MovieScriptAnalysis,
@@ -20,11 +22,13 @@ from moviescriptevaluator.models import (
 
 class MovieScriptLLMConnector:
     orchestrator: LLMOrchestrator
+    asset_store: AssetStore
     model_id: str
     logger: Logger
 
     def __init__(self, model_id: str):
         self.orchestrator = LLMOrchestrator()
+        self.asset_store = Polyhaven()
         self.model_id = model_id
 
         config = get_config_mse()
