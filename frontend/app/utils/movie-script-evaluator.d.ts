@@ -42,6 +42,11 @@ export interface SceneAnalysis {
   assets_used: string[]
 }
 
+export interface ScriptSceneAnalysisDashboard {
+  project_id: string
+  analysis: ScriptSceneAnalysis[]
+}
+
 export interface ScriptSceneAnalysis {
   id?: number
   project?: string

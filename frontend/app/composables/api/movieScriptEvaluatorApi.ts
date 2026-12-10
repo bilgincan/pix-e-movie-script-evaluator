@@ -99,11 +99,26 @@ export function useMovieScriptEvaluatorApi() {
     }
   }
 
+  async function searchAssetsOnWeb(projectId: string, query: string) {
+    try {
+      return await $fetch(`${apiBase}/projects/${projectId}/script-scene-analysis/search/?query=${encodeURIComponent(query)}`, {
+        method: 'GET',
+        credentials: 'include',
+        headers: {
+          'X-CSRFToken': useCookie('csrftoken').value,
+        } as HeadersInit,
+      })
+    } catch (error) {
+      throw new Error((error as Error)?.message || 'Failed to search assets on web')
+    }
+  }
+
   return {
     evaluateMissingItems,
     getRecommendations,
     createScriptSceneAnalysisBulk,
     uploadFile,
     analyzeMovieScript,
+    searchAssetsOnWeb,
   }
 }

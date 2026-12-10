@@ -351,6 +351,37 @@ class ScriptSceneAnalysisViewSet(viewsets.ModelViewSet):
             project=self.kwargs["project_pk"]
         )
 
+    @action(detail=False, methods=["get"], url_path="search")
+    def search(self, request, project_pk=None):
+        keyword = request.query_params.get("query", "").strip()
+        if not keyword:
+            return Response(
+                {"detail": "Query parameter 'keyword' is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            get_llm_connector()
+            result = _movie_script_llm_connector.list_assets_by_query(keyword)
+        except ValueError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        except PermissionError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_403_FORBIDDEN)
+        except LookupError as exc:  # also catches KeyError / IndexError
+            return Response({"detail": str(exc)}, status=status.HTTP_404_NOT_FOUND)
+        except TimeoutError:
+            return Response(
+                {"detail": "Upstream service timed out."},
+                status=status.HTTP_504_GATEWAY_TIMEOUT,
+            )
+        except Exception:
+            return Response(
+                {"detail": "Search failed."},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+        return Response(result, status=status.HTTP_200_OK)
+
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data, many=True)
         serializer.is_valid(raise_exception=True)

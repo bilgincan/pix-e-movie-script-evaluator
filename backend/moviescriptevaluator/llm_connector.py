@@ -4,7 +4,7 @@ from typing import Any
 # Import handlers to trigger auto-registration
 from backend.moviescriptevaluator.llm import handlers  # noqa: F401
 from llm import LLMOrchestrator, LLMRequest
-from moviescriptevaluator.asset_store.asset_store import AssetStore
+from moviescriptevaluator.asset_store.asset_store import AssetStore, AssetStoreSearchResult
 from moviescriptevaluator.asset_store.polyhaven import Polyhaven
 from moviescriptevaluator.config import get_config_mse
 from moviescriptevaluator.llm.schemas import (
@@ -95,6 +95,23 @@ class MovieScriptLLMConnector:
                 self.logger.write_log("The operation failed")
 
                 raise e
+
+    def list_assets_by_query(self, query: str) -> list[AssetMetaData]:
+        query_result: list[AssetStoreSearchResult] = self.asset_store.search_asset_by_keyword(query)
+        results: list[AssetMetaData] = []
+
+        for res in query_result:
+            results.append(
+                AssetMetaData(
+                    asset_id=res.asset_id,
+                    asset_name=res.asset_name,
+                    asset_type=res.asset_type,
+                    score=res.score,
+                    description=res.description,
+                )
+            )
+
+        return results
 
     def create_recommendations(
         self,

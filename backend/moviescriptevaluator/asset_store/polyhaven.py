@@ -1,3 +1,4 @@
+import dataclasses
 import hashlib
 import os
 from typing import Optional
@@ -5,11 +6,49 @@ from urllib.parse import urlparse
 
 import requests
 
-from moviescriptevaluator.asset_store.asset_store import AssetStore
+from moviescriptevaluator.asset_store.asset_store import AssetStore, AssetStoreSearchResult
 
 
 class PolyhavenError(Exception):
     """Raised when the Poly Haven API returns an error or unexpected data."""
+
+@dataclasses.dataclass
+class SearchResult:
+    slug: str
+    score: float
+
+    @staticmethod
+    def to_asset_store_search_result(asset_data: dict) -> AssetStoreSearchResult:
+        return AssetStoreSearchResult(
+            asset_id=asset_data['slug'],
+            asset_name=asset_data.get("name", ""),
+            asset_type=asset_data.get("type", ""),
+            score=asset_data.get("score", 0.0),
+            description=asset_data.get("description", ""),
+        )
+
+@dataclasses.dataclass
+class PolyHavenAssetSearchResult:
+    query: str
+    type: str
+    model: str
+    minScore: float
+    hybrid: bool
+    keywordMatches: int
+    total: int
+    considered: int
+    results: list[SearchResult]
+
+    def __init__(self, dict):
+        self.query = dict.get("query")
+        self.type = dict.get("type")
+        self.model = dict.get("model")
+        self.minScore = dict.get("minScore")
+        self.hybrid = dict.get("hybrid")
+        self.keywordMatches = dict.get("keywordMatches")
+        self.total = dict.get("total")
+        self.considered = dict.get("considered")
+        self.results = [SearchResult(**result) for result in dict.get("results", [])]
 
 
 class Polyhaven(AssetStore):
@@ -64,7 +103,7 @@ class Polyhaven(AssetStore):
         asset_type: str = "all",
         limit: int = 20,
         min_score: Optional[float] = None,
-    ) -> dict:
+    ) -> list[AssetStoreSearchResult]:
         """Search assets by free text.
 
         Uses GET /search (hybrid keyword + semantic search). If that endpoint
@@ -90,17 +129,21 @@ class Polyhaven(AssetStore):
         except PolyhavenError as exc:
             if "503" not in str(exc):
                 raise
-            return self._search_locally(keyword, asset_type, limit)
+            search_results = self._search_locally(keyword, asset_type, limit)
+            results = []
+
+            for asset_data in search_results:
+                results.append(SearchResult.to_asset_store_search_result(asset_data))
 
         if not hits:
-            return {}
+            return []
 
-        # /search only returns slugs + scores; enrich with the asset metadata.
-        all_assets = self._get("/assets", params={"type": asset_type})
-        results = {}
+        results = []
         for hit in hits:
             slug = hit["slug"]
-            results[slug] = {"score": hit.get("score"), **all_assets.get(slug, {})}
+            score = hit["score"]
+            results.append(SearchResult(slug=slug, score=score).to_asset_store_search_result(hit))
+
         return results
 
     def download_asset_by_url(

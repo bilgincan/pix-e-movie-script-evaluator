@@ -8,6 +8,7 @@ import type { TableRow } from '@nuxt/ui'
  * Table columns
  */
 const columns: ColumnDef<ScriptSceneAnalysis>[] = [
+  { id: 'search', header: '' },
   { accessorKey: 'scene', header: 'Scene' },
   { accessorKey: 'asset_name', header: 'Asset Name' },
   { accessorKey: 'asset_type', header: 'Asset Type' },
@@ -35,7 +36,10 @@ const columns: ColumnDef<ScriptSceneAnalysis>[] = [
 
 const props = defineProps<{
   analysisData?: ScriptSceneAnalysis[]
+  projectId: string
 }>()
+
+const {searchAssetsOnWeb} = useMovieScriptEvaluator()
 
 const isAnyItemChanged = ref(false)
 
@@ -148,6 +152,11 @@ function discardChanges() {
 function isAllItemsHaveId() {
   return items.value.every((item) => item.id !== undefined && item.id !== null)
 }
+
+function searchUrl(item: ScriptSceneAnalysis) {
+  const query = item.asset_name.trim() || item.fab_search_keyword.trim()
+  searchAssetsOnWeb(props.projectId, query)
+}
 </script>
 
 <template>
@@ -185,7 +194,15 @@ function isAllItemsHaveId() {
     </div>
 
     <!-- Table -->
-    <UTable :columns="columns" :data="items" @select="select" />
+    <UTable :columns="columns" :data="items" @select="select">
+      <template #search-cell="{ row }">
+        <UButton
+          icon="i-lucide-search"
+          aria-label="Search on web"
+          @click="() => searchUrl(row.original)"
+        />
+      </template>
+    </UTable>
 
     <div class="flex gap-2 mt-6 align-right justify-end">
       <UButton

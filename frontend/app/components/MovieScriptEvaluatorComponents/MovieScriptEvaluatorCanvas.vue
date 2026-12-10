@@ -157,14 +157,14 @@ function triggerEvaluateMissingItems() {
           <UButton
             v-if="analysisResponse"
             :label="showResults ? 'Close the analysis' : 'See the analysis'"
-            @click="showResults = !showResults"
+            @click="() => {showResults = !showResults}"
           />
           <UButton type="button" label="Get Recommendations" @click="triggerGetRecommendations" />
           <UButton
             type="button"
             :label="showRecommendations ? 'Close Recommendations' : 'Show Recommendations'"
             :color="showRecommendations ? 'warning' : 'success'"
-            @click="showRecommendations = !showRecommendations"
+            @click="() => {showRecommendations = !showRecommendations}"
           />
         </div>
         <div class="mt-2 flex gap-2">
@@ -179,6 +179,7 @@ function triggerEvaluateMissingItems() {
           <h3 class="text-lg font-semibold mb-2">Analysis Result:</h3>
           <AnalysisResult
             :analysis-data="analysisResponse?.result"
+            :project-id="projectId"
             @save-all="saveAnalysisItems"
             @load-items="fetchAndFormatAnalysisResults"
           />

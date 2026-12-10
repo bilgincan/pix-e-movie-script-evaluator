@@ -68,6 +68,10 @@ export function useMovieScriptEvaluator() {
     )
   }
 
+  function searchAssetsOnWeb(projectId: string, query: string) {
+    return movieScriptAPI.searchAssetsOnWeb(projectId, query)
+  }
+
   return {
     ...movieScriptProjects,
     useRequiredAssets,
@@ -76,5 +80,6 @@ export function useMovieScriptEvaluator() {
     useAnalyzeMovieScript,
     useMovieScript,
     useScriptSceneAssetAnalysis,
+    searchAssetsOnWeb,
   }
 }
