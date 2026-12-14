@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from typing import Optional
 
 from moviescriptevaluator.models import AssetMetaData
 
@@ -34,7 +35,10 @@ class AssetStore(ABC):
         pass
 
     @abstractmethod
-    def search_asset_by_keyword(self, keyword) -> list[AssetStoreSearchResult]:
+    def search_asset_by_keyword(self, keyword,
+        asset_type: str = "all",
+        limit: int = 20,
+        min_score: Optional[float] = None) -> list[AssetStoreSearchResult]:
         pass
 
     @abstractmethod

@@ -1,3 +1,5 @@
+import json
+
 from django.core.paginator import Paginator
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
@@ -362,7 +364,10 @@ class ScriptSceneAnalysisViewSet(viewsets.ModelViewSet):
 
         try:
             get_llm_connector()
-            result = _movie_script_llm_connector.list_assets_by_query(keyword)
+
+            if _movie_script_llm_connector:
+                result = _movie_script_llm_connector.list_assets_by_query(keyword)
+                result = json.dumps(result)
         except ValueError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
         except PermissionError as exc:

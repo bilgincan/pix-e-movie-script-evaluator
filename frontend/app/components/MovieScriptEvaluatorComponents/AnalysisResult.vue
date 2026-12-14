@@ -113,20 +113,8 @@ function resetForm() {
   editingIndex.value = null
 }
 
-function select(item: TableRow<ScriptSceneAnalysis> | PointerEvent) {
-  if (typeof item === 'object' && 'type' in item && item.type === 'click') {
-    const pointerEvent = item as PointerEvent
-    const target = pointerEvent.target as HTMLElement | null
-    if (target?.innerText) {
-      const currentItem = target.innerText
-      const selectedRow = items.value.find((i) => Object.values(i).includes(currentItem))
-      if (selectedRow) {
-        const index = items.value.indexOf(selectedRow)
-        editItem(index)
-        return
-      }
-    }
-  } else if (typeof item === 'object' && 'index' in item) {
+function select(e: Event, item: TableRow<ScriptSceneAnalysis>) {
+  if (typeof item === 'object' && 'index' in item) {
     const tableRow = item as TableRow<ScriptSceneAnalysis>
     editItem(tableRow.index)
   }
@@ -154,7 +142,7 @@ function isAllItemsHaveId() {
 }
 
 function searchUrl(item: ScriptSceneAnalysis) {
-  const query = item.asset_name.trim() || item.fab_search_keyword.trim()
+  const query =  item.fab_search_keyword.trim() || item.notes.trim() || item.asset_name.trim()
   searchAssetsOnWeb(props.projectId, query)
 }
 </script>

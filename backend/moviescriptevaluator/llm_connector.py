@@ -96,22 +96,9 @@ class MovieScriptLLMConnector:
 
                 raise e
 
-    def list_assets_by_query(self, query: str) -> list[AssetMetaData]:
-        query_result: list[AssetStoreSearchResult] = self.asset_store.search_asset_by_keyword(query)
-        results: list[AssetMetaData] = []
+    def list_assets_by_query(self, query: str) -> list[AssetStoreSearchResult]:
+        return self.asset_store.search_asset_by_keyword(keyword=query, limit=5)
 
-        for res in query_result:
-            results.append(
-                AssetMetaData(
-                    asset_id=res.asset_id,
-                    asset_name=res.asset_name,
-                    asset_type=res.asset_type,
-                    score=res.score,
-                    description=res.description,
-                )
-            )
-
-        return results
 
     def create_recommendations(
         self,
