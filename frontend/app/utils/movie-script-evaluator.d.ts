@@ -76,3 +76,12 @@ export interface RequiredAsset {
   create_at?: Date
   updated_at?: Date
 }
+
+export interface AssetSearchResultItem {
+    asset_id: string
+    asset_name: string
+    asset_type: string
+    score: number
+    description: string
+    thumbnail_url: string
+}

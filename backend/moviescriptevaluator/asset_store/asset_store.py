@@ -1,22 +1,25 @@
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
 from typing import Optional
 
 from moviescriptevaluator.models import AssetMetaData
 
-
+@dataclass
 class AssetStoreSearchResult:
     asset_id: str
     asset_name: str
     asset_type: str
     score: float
     description: str
+    thumbnail_url: str
 
-    def __init__(self, asset_id: str, asset_name: str, asset_type: str, score: float = 0.0, description: str = ""):
+    def __init__(self, asset_id: str, asset_name: str, asset_type: str, score: float = 0.0, description: str = "", thumbnail_url: str = ""):
         self.asset_id = asset_id
         self.asset_name = asset_name
         self.asset_type = asset_type
         self.score = score
         self.description = description
+        self.thumbnail_url = thumbnail_url
 
     def to_asset_meta_data(self):
         return AssetMetaData(

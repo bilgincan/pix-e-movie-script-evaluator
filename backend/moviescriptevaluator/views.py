@@ -1,4 +1,5 @@
 import json
+from dataclasses import asdict
 
 from django.core.paginator import Paginator
 from rest_framework import status, viewsets
@@ -8,6 +9,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
 from llm import get_model_id
+from moviescriptevaluator.asset_store.asset_store import AssetStoreSearchResult
 from moviescriptevaluator.forms import MovieScriptForm
 from moviescriptevaluator.llm.schemas import MovieScriptAnalysis, RecommendationResult
 from moviescriptevaluator.llm_connector import MovieScriptLLMConnector
@@ -356,6 +358,8 @@ class ScriptSceneAnalysisViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=["get"], url_path="search")
     def search(self, request, project_pk=None):
         keyword = request.query_params.get("query", "").strip()
+        result_list = []
+
         if not keyword:
             return Response(
                 {"detail": "Query parameter 'keyword' is required."},
@@ -366,8 +370,10 @@ class ScriptSceneAnalysisViewSet(viewsets.ModelViewSet):
             get_llm_connector()
 
             if _movie_script_llm_connector:
-                result = _movie_script_llm_connector.list_assets_by_query(keyword)
-                result = json.dumps(result)
+                result: list[AssetStoreSearchResult] = _movie_script_llm_connector.list_assets_by_query(keyword)
+                for item in result:
+                    result_list.append(asdict(item))
+
         except ValueError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
         except PermissionError as exc:
@@ -379,13 +385,14 @@ class ScriptSceneAnalysisViewSet(viewsets.ModelViewSet):
                 {"detail": "Upstream service timed out."},
                 status=status.HTTP_504_GATEWAY_TIMEOUT,
             )
-        except Exception:
+        except Exception as exc:
+            print(exc)
             return Response(
                 {"detail": "Search failed."},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
-        return Response(result, status=status.HTTP_200_OK)
+        return Response(result_list, status=status.HTTP_200_OK)
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data, many=True)

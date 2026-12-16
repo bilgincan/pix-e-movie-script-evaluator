@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
 import type { ColumnDef } from '@tanstack/vue-table'
-import type { ScriptSceneAnalysis } from '~/utils/movie-script-evaluator'
+import type { AssetSearchResultItem, ScriptSceneAnalysis } from '~/utils/movie-script-evaluator'
 import type { TableRow } from '@nuxt/ui'
 
 /**
@@ -141,9 +141,15 @@ function isAllItemsHaveId() {
   return items.value.every((item) => item.id !== undefined && item.id !== null)
 }
 
-function searchUrl(item: ScriptSceneAnalysis) {
-  const query =  item.fab_search_keyword.trim() || item.notes.trim() || item.asset_name.trim()
-  searchAssetsOnWeb(props.projectId, query)
+const showAssetList = ref<boolean>(false)
+const searchResult = ref<AssetSearchResultItem[] | null>(null)
+const assetSearchQuery = ref<string>('')
+
+async function searchUrl(item: ScriptSceneAnalysis) {
+  const query = item.fab_search_keyword.trim() || item.notes.trim() || item.asset_name.trim()
+  searchResult.value = await searchAssetsOnWeb(props.projectId, query)
+  assetSearchQuery.value = query
+  showAssetList.value = true
 }
 </script>
 
@@ -191,6 +197,13 @@ function searchUrl(item: ScriptSceneAnalysis) {
         />
       </template>
     </UTable>
+
+    <AssetListOverview
+      v-if="showAssetList"
+      :assets="searchResult ?? []"
+      :search-query="assetSearchQuery"
+      @cancel="showAssetList = false"
+    />
 
     <div class="flex gap-2 mt-6 align-right justify-end">
       <UButton

@@ -16,16 +16,20 @@ class PolyhavenError(Exception):
 class SearchResult:
     slug: str
     score: float
+    thumbnail_url: str
 
     @staticmethod
     def to_asset_store_search_result(asset_data: dict) -> AssetStoreSearchResult:
-        return AssetStoreSearchResult(
-            asset_id=asset_data['slug'],
+        asset_store_result = AssetStoreSearchResult(
+            asset_id=asset_data.get("slug", ""),
             asset_name=asset_data.get("name", ""),
-            asset_type=asset_data.get("type", ""),
             score=asset_data.get("score", 0.0),
+            thumbnail_url=asset_data.get("thumbnail_url", ""),
+            asset_type=asset_data.get("type", ""),
             description=asset_data.get("description", ""),
         )
+
+        return asset_store_result
 
 @dataclasses.dataclass
 class PolyHavenAssetSearchResult:
@@ -140,9 +144,16 @@ class Polyhaven(AssetStore):
 
         results = []
         for hit in hits:
-            slug = hit["slug"]
-            score = hit["score"]
-            results.append(SearchResult(slug=slug, score=score).to_asset_store_search_result(hit))
+            info = self.get_info_about_asset(asset_id=hit["slug"])
+            asset_store_search_result: AssetStoreSearchResult = AssetStoreSearchResult(
+                asset_id=hit["slug"],
+                score=hit["score"],
+                thumbnail_url=info["thumbnail_url"],
+                asset_name=info["name"],
+                asset_type=", ".join(info["tags"])
+            )
+
+            results.append(asset_store_search_result)
 
         return results
 

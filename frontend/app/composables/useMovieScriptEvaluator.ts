@@ -5,6 +5,7 @@ import type {
   MovieScript,
   MovieScriptAnalysisResponse,
   RequiredAsset,
+  AssetSearchResultItem,
 } from '../utils/movie-script-evaluator.d.ts'
 import { useMovieScriptEvaluatorApi } from './api/movieScriptEvaluatorApi.js'
 
@@ -68,8 +69,8 @@ export function useMovieScriptEvaluator() {
     )
   }
 
-  function searchAssetsOnWeb(projectId: string, query: string) {
-    return movieScriptAPI.searchAssetsOnWeb(projectId, query)
+  async function searchAssetsOnWeb(projectId: string, query: string): Promise<AssetSearchResultItem[]> {
+    return await movieScriptAPI.searchAssetsOnWeb(projectId, query) as AssetSearchResultItem[]
   }
 
   return {

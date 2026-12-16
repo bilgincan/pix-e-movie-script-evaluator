@@ -1,5 +1,7 @@
 from pydantic import BaseModel
 
+from moviescriptevaluator.asset_store.asset_store import AssetStoreSearchResult
+
 
 class SimplifiedAssetMetaData(BaseModel):
     name: str
